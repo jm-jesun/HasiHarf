@@ -1,0 +1,4 @@
+.env
+*.json
+collected.csv
+__pycache__/
