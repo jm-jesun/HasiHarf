@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""HasiHarf Meme Collector: Telegram-e share kora reel/screenshot theke
-text collect kore Google Sheet-e save kore."""
+"""HasiHarf Meme Collector.
+
+Receives reels, screenshots and links on Telegram, extracts the
+on-screen text with OCR, and appends it to a Google Sheet.
+"""
 import os, re, tempfile, datetime
 from dotenv import load_dotenv
 from telegram import Update
@@ -50,8 +53,8 @@ def ocr_video(path):
 
 async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "Reel-er screenshot ba video pathao, ami text collect kore sheet-e save kore dibo. "
-        "Link pathale link + caption save hobe.")
+        "Send a screenshot or video of a reel and I will collect its text into the sheet. "
+        "Links are saved with their caption.")
 
 async def handle(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     msg = update.message
@@ -75,16 +78,16 @@ async def handle(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             text = msg.text
             source = urls[0] if urls else "text"
         else:
-            await msg.reply_text("Screenshot, video ba link pathao.")
+            await msg.reply_text("Please send a screenshot, video or link.")
             return
         full = (text + ("\n" + caption if caption else "")).strip()
         if not full:
-            await msg.reply_text("Text porte parlam na. Clear screenshot pathiye dekho.")
+            await msg.reply_text("I could not read any text. Try a clearer screenshot.")
             return
         save_row(full, source)
-        await msg.reply_text(f"Save hoye geche ✅\n\n{full[:500]}")
+        await msg.reply_text(f"Saved to the sheet ✅\n\n{full[:500]}")
     except Exception as e:
-        await msg.reply_text(f"Problem holo: {e}")
+        await msg.reply_text(f"Something went wrong: {e}")
 
 if __name__ == "__main__":
     app = Application.builder().token(TOKEN).build()
